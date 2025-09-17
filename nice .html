@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Verify your Arbpay account — Demo</title>
+  <style>
+    :root{--yellow:#ffd400;--bg:#f7f7f8;--card:#ffffff;--muted:#6b6b6b}
+    *{box-sizing:border-box;font-family:Inter,Arial,Helvetica,sans-serif}
+    body{background:var(--bg);display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px}
+    .card{width:420px;background:var(--card);border-radius:12px;padding:26px 28px;box-shadow:0 6px 20px rgba(28,28,28,.08)}
+    .logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px}
+    .logo img{width:60px;height:60px;object-fit:contain;display:block}
+    .logo-title{font-size:24px;font-weight:700;text-align:center}
+
+    h1{font-size:20px;margin:6px 0 18px;text-align:center}
+    label{display:block;font-weight:600;margin-bottom:6px}
+    .row{display:flex;gap:10px;align-items:flex-start}
+    input[type="text"],input[type="tel"],input[type="number"],select{width:100%;padding:12px;border-radius:8px;border:1px solid #e6e6e8;background:#fafafa}
+    .half{flex:1}
+    .field{margin-bottom:20px;position:relative}
+    .error-inline{position:absolute;top:100%;left:0;font-size:12px;color:#b00020;margin-top:6px}
+    .otp-row{display:flex;gap:10px;align-items:center}
+    .btn{display:inline-block;padding:10px 16px;border-radius:8px;border:0;background:var(--yellow);cursor:pointer;font-weight:700;white-space:nowrap}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .small{font-size:13px;color:var(--muted)}
+    .link{color:#4a26ff;text-decoration:underline;cursor:pointer}
+    .verify{width:100%;padding:12px;border-radius:10px;border:0;background:var(--yellow);font-weight:800;margin-top:8px}
+    .checkbox{display:flex;gap:8px;align-items:center;margin-top:6px}
+    .error{color:#b00020;font-size:13px;margin-top:6px}
+    .reset-link{color:#e74c3c;text-decoration:underline;cursor:pointer;margin-left:10px}
+
+    /* Success screen */
+    .success-screen{display:none;min-width:420px;min-height:320px;background:#fff;border-radius:12px;padding:40px 30px;text-align:center}
+    .success-screen .check{width:110px;height:110px;border-radius:999px;border:6px solid #22a033;display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px}
+    .success-screen .check svg{width:54px;height:54px;fill:none;stroke:#22a033;stroke-width:6}
+    .success-screen h2{color:#22a033;margin:8px 0 6px}
+    .success-screen p{color:#111;margin:6px 0}
+    .go-back{color:#1a73e8;text-decoration:underline;cursor:pointer;margin-top:12px;display:inline-block}
+
+    @media (max-width:480px){.card,.success-screen{width:100%;padding:20px}}
+  </style>
+</head>
+<body>
+
+  <!-- Verification Form Card -->
+  <form class="card" id="verifyForm" novalidate>
+    <div class="logo">
+      <img src="aa.jpg" alt="ARWallet logo" id="logoImg"/>
+      <div class="logo-title">ARWallet</div>
+    </div>
+
+    <h1>Verify your Arbpay account</h1>
+
+    <div class="field">
+      <label>Full Name</label>
+      <div class="row">
+        <div style="flex:1;position:relative">
+          <input type="text" id="firstName" placeholder="First Name" required>
+          <span class="error-inline" id="firstNameError"></span>
+        </div>
+        <div style="flex:1;position:relative">
+          <input type="text" id="lastName" placeholder="Last Name" required>
+          <span class="error-inline" id="lastNameError"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Phone Number</label>
+      <div class="row">
+        <select id="countryCode" required style="max-width:120px">
+          <option value="+91" selected>+91 (India)</option>
+          <option value="+1">+1 (USA)</option>
+          <option value="+44">+44 (UK)</option>
+          <option value="+61">+61 (AUS)</option>
+        </select>
+        <div style="flex:1;position:relative">
+          <input type="tel" id="phone" placeholder="Enter phone number" required>
+          <span class="error-inline" id="phoneError"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Your Age</label>
+      <input type="number" id="age" placeholder="Enter your age (10-99)" min="10" max="99" required>
+      <span class="error-inline" id="ageError"></span>
+    </div>
+
+    <div class="field">
+      <label>Verification Code</label>
+      <div class="otp-row">
+        <div style="flex:1;position:relative">
+          <input type="text" id="otp" placeholder="Enter 6-digit code" maxlength="6" required>
+          <span class="error-inline" id="otpError"></span>
+        </div>
+        <button type="button" id="sendOtp" class="btn">Send</button>
+      </div>
+      <div class="small" style="margin-top:8px">
+        Can't receive the verification code? <span class="link" id="customerService">Customer Service</span>
+        <span class="reset-link" id="resetOtp">Reset OTP</span>
+      </div>
+      <div class="small" id="otpInfo" style="margin-top:6px"></div>
+    </div>
+
+    <div class="checkbox">
+      <input type="checkbox" id="agree">
+      <label for="agree" style="margin:0">I have agreed to and read the <span class="link" id="userAgreement">User Agreement</span></label>
+    </div>
+
+    <div class="error" id="formError" style="display:none"></div>
+
+    <button type="submit" class="verify">Verify account</button>
+  </form>
+
+  <!-- Success screen (hidden initially) -->
+  <div id="success" class="success-screen" style="display:none">
+    <div class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h2>Verify Account Successfully!</h2>
+    <p style="font-size:16px;">कृपया 10 से 15 मिनट प्रतीक्षा करें।</p>
+    <p style="font-size:14px;color:#555;margin-top:6px">Please wait 10–15 minutes for processing.</p>
+    <p style="font-size:14px;color:red;margin-top:10px">अगर आप इस समय कोई बदलाव करेंगे तो आपका पैसा होल्ड हो जाएगा और नहीं आएगा।</p>
+    <a id="goBack" class="go-back">Go back</a>
+  </div>
+
+  <script>
+    // Elements
+    const sendBtn = document.getElementById('sendOtp');
+    const resetBtn = document.getElementById('resetOtp');
+    const otpInfo = document.getElementById('otpInfo');
+    const form = document.getElementById('verifyForm');
+    const success = document.getElementById('success');
+    const goBack = document.getElementById('goBack');
+
+    let countdown = 0; let timer = null;
+
+    function generateFakeOTP(){ return Math.floor(100000 + Math.random() * 900000); }
+
+    function startCountdown(sec){
+      countdown = sec; sendBtn.disabled = true; updateSendBtnText();
+      timer = setInterval(()=>{ countdown--; if(countdown<=0){ clearInterval(timer); sendBtn.disabled=false; sendBtn.textContent='Send'; } else updateSendBtnText(); },1000);
+    }
+    function updateSendBtnText(){ sendBtn.textContent = `Resend (${countdown}s)`; }
+
+    sendBtn.addEventListener('click', ()=>{
+      clearInlineErrors();
+      const phone = document.getElementById('phone').value.trim();
+      if(!/^[0-9]{10}$/.test(phone)){ otpInfo.textContent = 'Please enter a valid 10-digit phone number.'; otpInfo.style.color='red'; return; }
+      const fakeOTP = generateFakeOTP();
+      document.getElementById('otp').value = fakeOTP;
+      otpInfo.textContent = `OTP sent (simulated): ${fakeOTP}`; otpInfo.style.color = 'green';
+      startCountdown(45);
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      clearInterval(timer); sendBtn.disabled = false; sendBtn.textContent = 'Send';
+      document.getElementById('otp').value = ''; otpInfo.textContent = 'OTP reset successfully.'; otpInfo.style.color='orange';
+    });
+
+    function clearInlineErrors(){ ['firstNameError','lastNameError','phoneError','ageError','otpError'].forEach(id=>document.getElementById(id).textContent=''); document.getElementById('formError').style.display='none'; }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault(); clearInlineErrors();
+      const first = document.getElementById('firstName').value.trim();
+      const last = document.getElementById('lastName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const age = document.getElementById('age').value.trim();
+      const otp = document.getElementById('otp').value.trim();
+      const agree = document.getElementById('agree').checked;
+      let isValid = true;
+
+      if(!first){ document.getElementById('firstNameError').textContent='Please fill this field'; isValid=false; }
+      if(!last){ document.getElementById('lastNameError').textContent='Please fill this field'; isValid=false; }
+      if(!/^[0-9]{10}$/.test(phone)){ document.getElementById('phoneError').textContent='Enter 10-digit number'; isValid=false; }
+      if(!/^[0-9]{2}$/.test(age)){ document.getElementById('ageError').textContent='Enter 2-digit age'; isValid=false; }
+      if(!/^[0-9]{6}$/.test(otp)){ document.getElementById('otpError').textContent='Enter 6-digit code'; isValid=false; }
+      if(!agree){ const ferr=document.getElementById('formError'); ferr.style.display='block'; ferr.textContent='You must agree to the User Agreement to continue.'; isValid=false; }
+
+      if(!isValid) return;
+
+      // All validation passed -> show success screen (simulate server response)
+      form.style.display='none';
+      success.style.display='block';
+    });
+
+    goBack.addEventListener('click', ()=>{
+      success.style.display='none'; form.style.display='block';
+    });
+
+    document.getElementById('customerService').addEventListener('click', ()=>{ alert('Open customer service modal or link'); });
+    document.getElementById('userAgreement').addEventListener('click', ()=>{ alert('Open User Agreement document'); });
+  </script>
+</body>
+</html>
